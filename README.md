@@ -10,6 +10,7 @@
 
 </div>
 
+![gif](Subtitle-fps-changer.gif)
 
 </div>
 
