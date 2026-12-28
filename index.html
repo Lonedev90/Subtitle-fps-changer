@@ -177,6 +177,8 @@
 </div>
 
 <script>
+    const UTF8_BOM = '\uFEFF';
+
     function convertTime(timeStr, ratio) {
         const parts = timeStr.split(/[:,]/);
         const ms = (parseInt(parts[0]) * 3600000) + (parseInt(parts[1]) * 60000) + (parseInt(parts[2]) * 1000) + parseInt(parts[3]);
@@ -192,39 +194,15 @@
     function decodeWithEncoding(buffer) {
         try {
             const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-            return { text, encoding: 'utf-8' };
+            return { text: text.replace(/^\uFEFF/, ''), encoding: 'utf-8' };
         } catch (e) {
             const text = new TextDecoder('windows-1254').decode(buffer);
-            return { text, encoding: 'windows-1254' };
+            return { text: text.replace(/^\uFEFF/, ''), encoding: 'windows-1254' };
         }
     }
 
-    // Windows-1254 (ISO-8859-9) olarak kaydederken Türkçe karakterleri doğru bayta çevirir
-    function encodeWindows1254(str) {
-        const map = {
-            'Ğ': 0xD0, 'ğ': 0xF0,
-            'İ': 0xDD, 'ı': 0xFD,
-            'Ş': 0xDE, 'ş': 0xFE,
-            'Ç': 0xC7, 'ç': 0xE7,
-            'Ö': 0xD6, 'ö': 0xF6,
-            'Ü': 0xDC, 'ü': 0xFC,
-            '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85,
-            '†': 0x86, '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8A,
-            '‹': 0x8B, 'Œ': 0x8C, '‘': 0x91, '’': 0x92, '“': 0x93,
-            '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '˜': 0x98,
-            '™': 0x99, 'š': 0x9A, '›': 0x9B, 'œ': 0x9C, 'Ÿ': 0x9F
-        };
-        const bytes = new Uint8Array(str.length);
-        for (let i = 0; i < str.length; i++) {
-            const ch = str[i];
-            if (map[ch] !== undefined) {
-                bytes[i] = map[ch];
-            } else {
-                const code = str.charCodeAt(i);
-                bytes[i] = code <= 255 ? code : 63;
-            }
-        }
-        return bytes;
+    function withUtf8Bom(text) {
+        return text.startsWith(UTF8_BOM) ? text : UTF8_BOM + text;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -285,7 +263,7 @@
                             const oldStartTime = matches[0];
                             const newStartTime = convertTime(oldStartTime, ratio);
                             
-                            timeInfo = `File Name: ${file.name}\nEncoding: ${encoding.toUpperCase()}\nOld ${sFpsTxt} fps: ${oldStartTime}\nNew ${tFpsTxt} fps: ${newStartTime}\n--------------------------------------------\n`;
+                            timeInfo = `File Name: ${file.name}\nInput Encoding: ${encoding.toUpperCase()}\nOutput Encoding: UTF-8 BOM\nOld ${sFpsTxt} fps: ${oldStartTime}\nNew ${tFpsTxt} fps: ${newStartTime}\n--------------------------------------------\n`;
                             found = true;
                         }
                         newLines.push(newLine);
@@ -296,19 +274,14 @@
 
                 report += timeInfo;
                 const newFileName = file.name.replace(/\.srt$/i, '') + `_${tFpsTxt}fps.srt`;
-                const finalText = newLines.join('\n');
+                const finalText = withUtf8Bom(newLines.join('\n'));
 
-                // Dosya hangi kodlamayla geldiyse aynı kodlamayla ZIP'e ekle
-                if (encoding === 'windows-1254') {
-                    zip.file(newFileName, encodeWindows1254(finalText));
-                } else {
-                    zip.file(newFileName, finalText);
-                }
+                zip.file(newFileName, finalText);
                 
                 document.getElementById('bar').style.width = ((i + 1) / fileInput.files.length * 100) + '%';
             }
 
-            zip.file("Subtitle Fps Conversion Report.txt", report);
+            zip.file("Subtitle Fps Conversion Report.txt", withUtf8Bom(report));
             
             const zipData = await zip.generateAsync({type: "blob"});
             const link = document.createElement('a');
