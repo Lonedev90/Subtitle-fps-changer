@@ -1,6 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head></head><body>
+
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subtitle FPS Converter</title>
@@ -128,8 +128,8 @@
         .bar-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.3s; }
         #status { font-size: 0.8rem; color: #666; margin-top: 5px; text-align: center; }
     </style>
-</head>
-<body>
+
+
 
 <div class="card">
     <form id="converterForm" onsubmit="return false;">
@@ -138,7 +138,7 @@
         <div class="group">
             <label>Select Files (.srt)</label>
             <div class="file-picker">
-                <input type="file" id="files" accept=".srt" multiple hidden>
+                <input type="file" id="files" accept=".srt" multiple="" hidden="">
                 <button type="button" class="file-btn" id="chooseFilesBtn">Choose Files</button>
                 <span class="file-name" id="fileNameDisplay">No file chosen</span>
             </div>
@@ -149,7 +149,7 @@
                 <label>Source Fps</label>
                 <select id="srcFps">
                     <option value="23.976">23,976</option>
-                    <option value="24.000" selected>24,000</option>
+                    <option value="24.000" selected="">24,000</option>
                     <option value="25.000">25,000</option>
                     <option value="29.970">29,970</option>
                     <option value="30.000">30,000</option>
@@ -160,7 +160,7 @@
                 <select id="dstFps">
                     <option value="23.976">23,976</option>
                     <option value="24.000">24,000</option>
-                    <option value="25.000" selected>25,000</option>
+                    <option value="25.000" selected="">25,000</option>
                     <option value="29.970">29,970</option>
                     <option value="30.000">30,000</option>
                 </select>
@@ -296,5 +296,5 @@
     });
 </script>
 
-</body>
-</html>
+
+</body></html>
